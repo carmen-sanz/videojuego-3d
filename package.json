@@ -14,5 +14,8 @@
   "type": "module",
   "devDependencies": {
     "vite": "^8.4.4"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
   }
 }
