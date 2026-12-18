@@ -1,0 +1,1 @@
+console.log("El videojuego se ha iniciado correctamente");
