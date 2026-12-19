@@ -125,6 +125,13 @@ const teclas = {
 const velocidad = 5;
 const limiteHabitacion = 4.5;
 
+// Variables para las físicas del jugador
+const gravedad = 20;
+const fuerzaSalto = 7;
+const alturaSuelo = 0.8;
+
+let velocidadVertical = 0;
+
 // Creamos un reloj para medir el tiempo entre fotogramas
 const reloj = new THREE.Timer();
 
@@ -142,11 +149,26 @@ document.addEventListener('keyup', (evento) => {
     }
 });
 
+// Detectamos cuando el jugador pulsa la barra espaciadora
+document.addEventListener('keydown', (evento) => {
+    if (evento.code === 'Space' && !evento.repeat) {
+        if (camara.position.y <= alturaSuelo) {
+            velocidadVertical = fuerzaSalto;
+        }
+    }
+});
+
 // Creamos un bucle para actualizar y dibujar la escena continuamente
 function animar() {
     requestAnimationFrame(animar);
     reloj.update();
     const deltaTime = reloj.getDelta();
+
+    // Aplicamos la gravedad al jugador
+    velocidadVertical -= gravedad * deltaTime;
+
+    // Actualizamos la posición vertical
+    camara.position.y += velocidadVertical * deltaTime;
     const desplazamiento = velocidad * deltaTime;
 
     // Añadimos movimiento con AWSD
@@ -179,6 +201,11 @@ function animar() {
         -limiteHabitacion,
         limiteHabitacion
     );
+    // Comprobamos si el jugador ha llegado al suelo
+    if (camara.position.y < alturaSuelo) {
+        camara.position.y = alturaSuelo;
+        velocidadVertical = 0;
+    }
 
     renderer.render(escena, camara);
 }
