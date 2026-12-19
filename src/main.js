@@ -2,42 +2,116 @@ import * as THREE from 'three';
 
 console.log("El videojuego se ha iniciado correctamente");
 
+//  Creamos la escena
 const escena = new THREE.Scene();
 
+//  Creamos la iluminación
+const luzAmbiente = new THREE.AmbientLight(0xffffff, 1);
+escena.add(luzAmbiente);
+
+const luzDireccional = new THREE.DirectionalLight(0xffffff, 2);
+luzDireccional.castShadow = true;
+luzDireccional.position.set(3, 5, 5);
+escena.add(luzDireccional);
+
+//  Creamos la cámara
 const camara = new THREE.PerspectiveCamera(
     75,
     window.innerWidth / window.innerHeight,
     0.1,
     1000
 );
+camara.position.set(0, 0.8, 10);
 
-camara.position.set(0, 0, 5);
-
+//  Creamos el cubo
 const geometria = new THREE.BoxGeometry(1, 1, 1);
-
-const material = new THREE.MeshBasicMaterial({
-    color: 0x00ff00
+const material = new THREE.MeshStandardMaterial({
+    color: 0x00ff00,
+    roughness: 0.5
 });
 
 const cubo = new THREE.Mesh(geometria, material);
-
+cubo.castShadow = true;
 cubo.rotation.y = Math.PI / 4;
-cubo.rotation.x = Math.PI / 6;
+cubo.rotation.x = Math.PI / 1;
+cubo.position.y = -0.5;
 
+//  Creamos los bordes del cubo
 const aristas = new THREE.EdgesGeometry(geometria);
-const lineas = new THREE.LineBasicMaterial({ color: 0x000000 });
+const lineas = new THREE.LineBasicMaterial({
+    color: 0x000000
+});
 const bordes = new THREE.LineSegments(aristas, lineas);
-
 cubo.add(bordes);
 
+//  Añadimos el cubo a la escena
 escena.add(cubo);
 
+//  Creamos el suelo
+const geometriaSuelo = new THREE.PlaneGeometry(10, 10);
+
+const materialSuelo = new THREE.MeshStandardMaterial({
+    color: 0x808080,
+    roughness: 0.8
+});
+const suelo = new THREE.Mesh(geometriaSuelo, materialSuelo);
+suelo.rotation.x = -Math.PI / 2;
+suelo.position.y = -1;
+suelo.receiveShadow = true;
+
+// Creamos pared trasera
+const geometriaPared = new THREE.BoxGeometry(10, 4, 0.2);
+const materialPared = new THREE.MeshStandardMaterial({
+    color: 0x303846,
+    roughness: 0.9
+});
+const pared = new THREE.Mesh(geometriaPared, materialPared);
+pared.position.set(0, 1, -4.9);
+
+// Creamos pared lateral derecha
+const geometriaParedLateral = new THREE.BoxGeometry(0.2, 4, 10);
+const paredLateral = new THREE.Mesh(
+    geometriaParedLateral,
+    materialPared
+);
+paredLateral.position.set(4.9, 1, 0);
+
+// Creamos pared lateral izquierda
+const paredLateralIzquierda = new THREE.Mesh(
+    geometriaParedLateral,
+    materialPared
+);
+paredLateralIzquierda.position.set(-4.9, 1, 0);
+
+//  Creamos el techo
+// Creamos el techo
+const geometriaTecho = new THREE.BoxGeometry(10, 0.2, 10);
+
+const techo = new THREE.Mesh(
+    geometriaTecho,
+    materialPared
+);
+techo.position.set(0, 3.1, 0);
+
+
+
+// Añadimos las paredes a la escena
+escena.add(pared);
+escena.add(paredLateral);
+escena.add(paredLateralIzquierda);
+
+// Añadimos el techo
+escena.add(techo);
+
+// Añadimos el suelo a la escena
+escena.add(suelo);
+
+//  Creamos el renderer
 const renderer = new THREE.WebGLRenderer();
-
+renderer.shadowMap.enabled = true;
 renderer.setSize(window.innerWidth, window.innerHeight);
-
 document.body.appendChild(renderer.domElement);
 
+// Dibujamos la escena
 renderer.render(escena, camara);
-
 console.log(escena);
