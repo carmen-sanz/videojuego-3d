@@ -126,9 +126,57 @@ renderer.domElement.addEventListener('click', () => {
     controles.lock();
 });
 
+// Guardamos el estado de las teclas de movimiento
+const teclas = {
+    KeyW: false,
+    KeyA: false,
+    KeyS: false,
+    KeyD: false
+};
+// Definimos la velocidad de movimiento del jugador
+const velocidad = 5;
+
+// Creamos un reloj para medir el tiempo entre fotogramas
+const reloj = new THREE.Timer();
+
+// Detectamos cuando pulsamos una tecla
+document.addEventListener('keydown', (evento) => {
+    if (evento.code in teclas) {
+        teclas[evento.code] = true;
+    }
+});
+
+// Detectamos cuando soltamos una tecla
+document.addEventListener('keyup', (evento) => {
+    if (evento.code in teclas) {
+        teclas[evento.code] = false;
+    }
+});
+
 // Creamos un bucle para actualizar y dibujar la escena continuamente
 function animar() {
     requestAnimationFrame(animar);
+    reloj.update();
+    const deltaTime = reloj.getDelta();
+    const desplazamiento = velocidad * deltaTime;
+
+    // Añadimos movimiento con AWSD
+    if (teclas.KeyW) {
+        controles.moveForward(desplazamiento);
+    }
+
+    if (teclas.KeyS) {
+        controles.moveForward(-desplazamiento);
+    }
+
+    if (teclas.KeyA) {
+        controles.moveRight(-desplazamiento);
+    }
+
+    if (teclas.KeyD) {
+        controles.moveRight(desplazamiento);
+    }
+
     renderer.render(escena, camara);
 }
 animar();
