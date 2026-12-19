@@ -1,4 +1,8 @@
+// // Importamos todas las funcionalidades de Three.js y las agrupamos bajo el nombre THREE para poder utilizarlas en el proyecto.
 import * as THREE from 'three';
+
+// Importamos PointerLockControls, un complemento de Three.js que permite controlar la cámara en primera persona mediante el movimiento del ratón.
+import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 
 console.log("El videojuego se ha iniciado correctamente");
 
@@ -28,7 +32,8 @@ const camara = new THREE.PerspectiveCamera(
     0.1,
     1000
 );
-camara.position.set(0, 0.8, 10);
+camara.position.set(0, 0.8, 9);
+
 
 //  Creamos el cubo
 const geometria = new THREE.BoxGeometry(1, 1, 1);
@@ -116,6 +121,14 @@ renderer.shadowMap.enabled = true;
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
-// Dibujamos la escena
-renderer.render(escena, camara);
-console.log(escena);
+const controles = new PointerLockControls(camara, renderer.domElement);
+renderer.domElement.addEventListener('click', () => {
+    controles.lock();
+});
+
+// Creamos un bucle para actualizar y dibujar la escena continuamente
+function animar() {
+    requestAnimationFrame(animar);
+    renderer.render(escena, camara);
+}
+animar();
