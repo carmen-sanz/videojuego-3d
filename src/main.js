@@ -32,29 +32,7 @@ const camara = new THREE.PerspectiveCamera(
     0.1,
     1000
 );
-camara.position.set(0, 0.8, 9);
-
-
-//  Creamos el cubo
-const geometria = new THREE.BoxGeometry(1, 1, 1);
-const material = new THREE.MeshStandardMaterial({
-    color: 0x00ff00,
-    roughness: 0.5
-});
-
-const cubo = new THREE.Mesh(geometria, material);
-cubo.castShadow = true;
-cubo.rotation.y = Math.PI / 4;
-cubo.rotation.x = Math.PI / 1;
-cubo.position.y = -0.5;
-
-//  Creamos los bordes del cubo
-const aristas = new THREE.EdgesGeometry(geometria);
-const lineas = new THREE.LineBasicMaterial({
-    color: 0x000000
-});
-const bordes = new THREE.LineSegments(aristas, lineas);
-cubo.add(bordes);
+camara.position.set(0, 0.8, 3);
 
 
 //  Creamos el suelo
@@ -76,6 +54,15 @@ const materialPared = new THREE.MeshStandardMaterial({
 });
 const pared = new THREE.Mesh(geometriaPared, materialPared);
 pared.position.set(0, 1, -4.9);
+
+// Creamos pared frontal
+// Creamos la pared frontal
+const paredFrontal = new THREE.Mesh(
+    geometriaPared,
+    materialPared
+);
+
+paredFrontal.position.set(0, 1, 4.9);
 
 // Creamos pared lateral derecha
 const geometriaParedLateral = new THREE.BoxGeometry(0.2, 4, 10);
@@ -108,6 +95,7 @@ techo.position.set(0, 3.1, 0);
 escena.add(pared);
 escena.add(paredLateral);
 escena.add(paredLateralIzquierda);
+escena.add(paredFrontal)
 
 // Añadimos el techo
 escena.add(techo);
@@ -135,6 +123,7 @@ const teclas = {
 };
 // Definimos la velocidad de movimiento del jugador
 const velocidad = 5;
+const limiteHabitacion = 4.5;
 
 // Creamos un reloj para medir el tiempo entre fotogramas
 const reloj = new THREE.Timer();
@@ -176,6 +165,20 @@ function animar() {
     if (teclas.KeyD) {
         controles.moveRight(desplazamiento);
     }
+
+
+    // Limitamos el movimiento del jugador dentro de la habitación
+    camara.position.x = THREE.MathUtils.clamp(
+        camara.position.x,
+        -limiteHabitacion,
+        limiteHabitacion
+    );
+
+    camara.position.z = THREE.MathUtils.clamp(
+        camara.position.z,
+        -limiteHabitacion,
+        limiteHabitacion
+    );
 
     renderer.render(escena, camara);
 }
