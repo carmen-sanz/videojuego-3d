@@ -14,6 +14,13 @@ luzDireccional.castShadow = true;
 luzDireccional.position.set(3, 5, 5);
 escena.add(luzDireccional);
 
+// Añadimos luz azul, mas futurista
+const luzAzul = new THREE.PointLight(0x168cff, 150, 20);
+luzAzul.position.set(0, 2, 0);
+
+// Añadimos luz a la escena
+escena.add(luzAzul);
+
 //  Creamos la cámara
 const camara = new THREE.PerspectiveCamera(
     75,
@@ -44,12 +51,9 @@ const lineas = new THREE.LineBasicMaterial({
 const bordes = new THREE.LineSegments(aristas, lineas);
 cubo.add(bordes);
 
-//  Añadimos el cubo a la escena
-escena.add(cubo);
 
 //  Creamos el suelo
 const geometriaSuelo = new THREE.PlaneGeometry(10, 10);
-
 const materialSuelo = new THREE.MeshStandardMaterial({
     color: 0x808080,
     roughness: 0.8
@@ -83,7 +87,7 @@ const paredLateralIzquierda = new THREE.Mesh(
 );
 paredLateralIzquierda.position.set(-4.9, 1, 0);
 
-//  Creamos el techo
+// Creamos el techo
 // Creamos el techo
 const geometriaTecho = new THREE.BoxGeometry(10, 0.2, 10);
 
