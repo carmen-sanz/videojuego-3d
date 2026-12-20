@@ -1,7 +1,5 @@
-// Importamos Three.js
-import * as THREE from 'three';
 
-// Importamos los controles en primera persona
+import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 
 console.log("El videojuego se ha iniciado correctamente");
@@ -18,8 +16,6 @@ luzDireccional.castShadow = true;
 luzDireccional.position.set(3, 5, 5);
 escena.add(luzDireccional);
 
-
-
 // Creamos la cámara
 const camara = new THREE.PerspectiveCamera(
     75,
@@ -35,6 +31,9 @@ const raycaster = new THREE.Raycaster();
 
 // Objetos con los que el jugador puede interactuar
 const objetosInteractuables = [];
+
+// Indica si el jugador tiene la llave
+let tieneLlave = false;
 
 // Creamos el suelo
 const geometriaSuelo = new THREE.PlaneGeometry(10, 10);
@@ -137,7 +136,6 @@ grupoPuerta.add(puerta);
 escena.add(grupoPuerta);
 objetosInteractuables.push(grupoPuerta);
 
-
 // ==========================================
 // COMODA DE MADERA
 // ==========================================
@@ -157,28 +155,19 @@ const materialInteriorComoda = new THREE.MeshStandardMaterial({
     roughness: 1
 });
 
-// Material de los pomos, a juego con el de la puerta
+// Material de los pomos
 const materialPomosComoda = new THREE.MeshStandardMaterial({
     color: 0x242424,
     metalness: 0.7,
     roughness: 0.85
 });
 
-// Estructura principal: laterales, tapa, base y trasera
+// Estructura principal de la cómoda
 const piezasComoda = [
-    // Lateral izquierdo
     { geometria: [0.12, 1.5, 0.7], posicion: [-0.84, 0, 0] },
-
-    // Lateral derecho
     { geometria: [0.12, 1.5, 0.7], posicion: [0.84, 0, 0] },
-
-    // Tapa superior
     { geometria: [1.8, 0.12, 0.7], posicion: [0, 0.69, 0] },
-
-    // Base inferior
     { geometria: [1.8, 0.12, 0.7], posicion: [0, -0.69, 0] },
-
-    // Trasera
     { geometria: [1.56, 1.38, 0.08], posicion: [0, 0, 0.31] }
 ];
 
@@ -207,6 +196,9 @@ const profundidadCajon = 0.55;
 // Posiciones verticales de los tres cajones
 const posicionesCajones = [0.45, 0, -0.45];
 
+// Array que almacena los grupos de los cajones
+const gruposCajones = [];
+
 posicionesCajones.forEach((altura) => {
 
     const grupoCajon = new THREE.Group();
@@ -220,18 +212,77 @@ posicionesCajones.forEach((altura) => {
     frente.position.set(0, 0, -0.34);
     grupoCajon.add(frente);
 
-    // Interior del cajón
-    const interior = new THREE.Mesh(
+    // Suelo del cajón
+    const sueloCajon = new THREE.Mesh(
         new THREE.BoxGeometry(
             anchoCajon - 0.12,
-            altoCajon - 0.1,
+            0.06,
             profundidadCajon
         ),
-        materialComoda
+        materialInteriorComoda
     );
 
-    interior.position.set(0, 0, -0.04);
-    grupoCajon.add(interior);
+    sueloCajon.position.set(
+        0,
+        -altoCajon / 2 + 0.03,
+        -0.04
+    );
+
+    grupoCajon.add(sueloCajon);
+
+    // Pared izquierda
+    const paredIzquierdaCajon = new THREE.Mesh(
+        new THREE.BoxGeometry(
+            0.06,
+            altoCajon,
+            profundidadCajon
+        ),
+        materialInteriorComoda
+    );
+
+    paredIzquierdaCajon.position.set(
+        -anchoCajon / 2 + 0.03,
+        0,
+        -0.04
+    );
+
+    grupoCajon.add(paredIzquierdaCajon);
+
+    // Pared derecha
+    const paredDerechaCajon = new THREE.Mesh(
+        new THREE.BoxGeometry(
+            0.06,
+            altoCajon,
+            profundidadCajon
+        ),
+        materialInteriorComoda
+    );
+
+    paredDerechaCajon.position.set(
+        anchoCajon / 2 - 0.03,
+        0,
+        -0.04
+    );
+
+    grupoCajon.add(paredDerechaCajon);
+
+    // Pared trasera
+    const paredTraseraCajon = new THREE.Mesh(
+        new THREE.BoxGeometry(
+            anchoCajon,
+            altoCajon,
+            0.06
+        ),
+        materialInteriorComoda
+    );
+
+    paredTraseraCajon.position.set(
+        0,
+        0,
+        profundidadCajon / 2 - 0.04
+    );
+
+    grupoCajon.add(paredTraseraCajon);
 
     // Pomo metálico
     const geometriaPomoComoda = new THREE.SphereGeometry(0.055, 16, 16);
@@ -247,14 +298,45 @@ posicionesCajones.forEach((altura) => {
     grupoCajon.position.y = altura;
 
     grupoComoda.add(grupoCajon);
+
+    gruposCajones.push(grupoCajon);
 });
 
+// Registramos los cajones como objetos interactuables
+gruposCajones.forEach((cajon) => {
+    objetosInteractuables.push(cajon);
+});
+
+// Guardamos el estado de apertura de cada cajón
+// La posición 0 corresponde al superior, 1 al central y 2 al inferior
+const cajonesAbiertos = [false, false, false];
+
+// Distancia que se desplazará cada cajón al abrirse
+const distanciaAperturaCajon = -0.45;
+
+// Animamos la apertura y el cierre de los tres cajones
+function animarCajones(deltaTime) {
+
+    gruposCajones.forEach((cajon, indice) => {
+
+        const posicionObjetivo = cajonesAbiertos[indice]
+            ? distanciaAperturaCajon
+            : 0;
+
+        cajon.position.z = THREE.MathUtils.damp(
+            cajon.position.z,
+            posicionObjetivo,
+            2,
+            deltaTime
+        );
+
+    });
+}
+
 // Colocamos la cómoda en la esquina izquierda
-// de la pared opuesta a la puerta
 grupoComoda.position.set(-3.5, -0.25, 4.5);
 
 escena.add(grupoComoda);
-
 
 // Comprueba si el jugador está apuntando a un objeto interactuable
 function comprobarInteraccion() {
@@ -270,37 +352,71 @@ function comprobarInteraccion() {
 
     const puntoMira = document.getElementById('punto-mira');
     const cursorInteraccion = document.getElementById('cursor-interaccion');
+    const mensajeInteraccion = document.getElementById('mensaje-interaccion');
 
     if (intersecciones.length > 0) {
+
         puntoMira.style.display = 'none';
         cursorInteraccion.style.display = 'block';
+
+        const objetoDetectado = intersecciones[0].object;
+
+        const esPuerta = grupoPuerta.getObjectById(objetoDetectado.id);
+
+        const indiceCajon = gruposCajones.findIndex((cajon) =>
+            cajon.getObjectById(objetoDetectado.id)
+        );
+
+        if (esPuerta && !tieneLlave) {
+
+            mensajeInteraccion.textContent =
+                'Puerta bloqueada, necesitas una llave para abrirla.';
+
+            mensajeInteraccion.style.display = 'block';
+
+        } else if (indiceCajon !== -1) {
+
+            mensajeInteraccion.textContent = cajonesAbiertos[indiceCajon]
+                ? 'Pulsa E para cerrar'
+                : 'Pulsa E para abrir';
+
+            mensajeInteraccion.style.display = 'block';
+
+        } else {
+
+            mensajeInteraccion.style.display = 'none';
+
+        }
+
     } else {
+
         puntoMira.style.display = 'block';
         cursorInteraccion.style.display = 'none';
+        mensajeInteraccion.style.display = 'none';
+
     }
 }
 
-// Creamos el material del pomo de hierro negro envejecido
+// Material del pomo de la puerta
 const materialPomo = new THREE.MeshStandardMaterial({
     color: 0x242424,
     metalness: 0.7,
     roughness: 0.85
 });
 
-// Creamos el material de las bisagras
+// Material de las bisagras
 const materialBisagras = new THREE.MeshStandardMaterial({
     color: 0x242424,
     metalness: 0.7,
     roughness: 0.85
 });
 
-// Creamos la geometría de las bisagras
+// Geometría de las bisagras
 const geometriaBisagra = new THREE.BoxGeometry(0.12, 0.3, 0.08);
 
-// Definimos las alturas de las tres bisagras
+// Alturas de las tres bisagras
 const alturasBisagras = [1.1, 0.2, -0.7];
 
-// Creamos las tres bisagras
 alturasBisagras.forEach((altura) => {
     const bisagra = new THREE.Mesh(
         geometriaBisagra,
@@ -308,17 +424,16 @@ alturasBisagras.forEach((altura) => {
     );
 
     bisagra.position.set(0.75, altura, -4.60);
-
     escena.add(bisagra);
 });
 
-// Creamos la geometría redonda del pomo
+// Geometría redonda del pomo
 const geometriaPomo = new THREE.SphereGeometry(0.09, 16, 16);
 
-// Creamos el pomo combinando geometría y material
+// Creamos el pomo
 const pomo = new THREE.Mesh(geometriaPomo, materialPomo);
 
-// Colocamos el pomo en el lado izquierdo de la puerta
+// Colocamos el pomo
 pomo.position.set(-1.25, 0.2, 0.15);
 
 // Creamos la pared frontal
@@ -346,7 +461,6 @@ paredLateralIzquierda.position.set(-4.9, 1, 0);
 // Creamos el techo
 const geometriaTecho = new THREE.BoxGeometry(10, 0.2, 10);
 
-// Creamos un material ligeramente más oscuro para el techo
 const materialTecho = new THREE.MeshStandardMaterial({
     color: 0x8B6545,
     roughness: 0.9
@@ -364,7 +478,7 @@ const materialBombilla = new THREE.MeshStandardMaterial({
     emissiveIntensity: 2
 });
 
-// Definimos las posiciones de las cuatro bombillas
+// Posiciones de las cuatro bombillas
 const posicionesBombillas = [
     [-2.5, 2.85, -2.5],
     [2.5, 2.85, -2.5],
@@ -386,6 +500,7 @@ posicionesBombillas.forEach((posicion) => {
     );
 
     escena.add(bombilla);
+
     // Creamos la luz real de la bombilla
     const luzBombilla = new THREE.PointLight(0xffa64d, 25, 10);
 
@@ -397,7 +512,6 @@ posicionesBombillas.forEach((posicion) => {
 
     escena.add(luzBombilla);
 });
-
 
 // Añadimos los elementos a la escena
 escena.add(paredTraseraIzquierda);
@@ -428,11 +542,9 @@ document.body.appendChild(renderer.domElement);
 // Adaptamos el juego cuando cambia el tamaño de la ventana
 window.addEventListener('resize', () => {
 
-    // Actualizamos la proporción de la cámara
     camara.aspect = window.innerWidth / window.innerHeight;
     camara.updateProjectionMatrix();
 
-    // Actualizamos el tamaño del renderizador
     renderer.setSize(window.innerWidth, window.innerHeight);
 
 });
@@ -471,6 +583,36 @@ document.addEventListener('keydown', (evento) => {
     if (evento.code in teclas) {
         teclas[evento.code] = true;
     }
+});
+
+// Detectamos cuándo el jugador pulsa la tecla E
+document.addEventListener('keydown', (evento) => {
+
+    if (evento.code === 'KeyE' && !evento.repeat) {
+
+        raycaster.setFromCamera(new THREE.Vector2(0, 0), camara);
+
+        const intersecciones = raycaster.intersectObjects(
+            objetosInteractuables,
+            true
+        );
+
+        if (intersecciones.length > 0) {
+
+            const objetoDetectado = intersecciones[0].object;
+
+            const indiceCajon = gruposCajones.findIndex((cajon) =>
+                cajon.getObjectById(objetoDetectado.id)
+            );
+
+            if (indiceCajon !== -1) {
+                cajonesAbiertos[indiceCajon] = !cajonesAbiertos[indiceCajon];
+            }
+
+        }
+
+    }
+
 });
 
 // Detectamos cuando soltamos una tecla
@@ -537,6 +679,7 @@ function animar() {
     );
 
     comprobarInteraccion();
+    animarCajones(deltaTime);
 
     // Dibujamos la escena
     renderer.render(escena, camara);
