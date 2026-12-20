@@ -119,7 +119,7 @@ const grupoPuerta = new THREE.Group();
 grupoPuerta.position.set(0.75, 0, -4.75);
 
 // Creamos la geometría de la puerta
-const geometriaPuerta = new THREE.BoxGeometry(1.5, 2.4, 0.12);  
+const geometriaPuerta = new THREE.BoxGeometry(1.5, 2.4, 0.12);
 
 // Creamos la puerta
 const puerta = new THREE.Mesh(
@@ -136,6 +136,125 @@ grupoPuerta.add(puerta);
 // Añadimos el grupo a la escena
 escena.add(grupoPuerta);
 objetosInteractuables.push(grupoPuerta);
+
+
+// ==========================================
+// COMODA DE MADERA
+// ==========================================
+
+// Grupo que contiene todas las piezas de la cómoda
+const grupoComoda = new THREE.Group();
+
+// Material de madera
+const materialComoda = new THREE.MeshStandardMaterial({
+    color: 0x59351f,
+    roughness: 0.9
+});
+
+// Material interior oscuro
+const materialInteriorComoda = new THREE.MeshStandardMaterial({
+    color: 0x24150e,
+    roughness: 1
+});
+
+// Material de los pomos, a juego con el de la puerta
+const materialPomosComoda = new THREE.MeshStandardMaterial({
+    color: 0x242424,
+    metalness: 0.7,
+    roughness: 0.85
+});
+
+// Estructura principal: laterales, tapa, base y trasera
+const piezasComoda = [
+    // Lateral izquierdo
+    { geometria: [0.12, 1.5, 0.7], posicion: [-0.84, 0, 0] },
+
+    // Lateral derecho
+    { geometria: [0.12, 1.5, 0.7], posicion: [0.84, 0, 0] },
+
+    // Tapa superior
+    { geometria: [1.8, 0.12, 0.7], posicion: [0, 0.69, 0] },
+
+    // Base inferior
+    { geometria: [1.8, 0.12, 0.7], posicion: [0, -0.69, 0] },
+
+    // Trasera
+    { geometria: [1.56, 1.38, 0.08], posicion: [0, 0, 0.31] }
+];
+
+piezasComoda.forEach((pieza) => {
+    const geometria = new THREE.BoxGeometry(...pieza.geometria);
+    const mueble = new THREE.Mesh(geometria, materialComoda);
+
+    mueble.position.set(...pieza.posicion);
+    grupoComoda.add(mueble);
+});
+
+// Interior oscuro de la cómoda
+const interiorComoda = new THREE.Mesh(
+    new THREE.BoxGeometry(1.56, 1.38, 0.08),
+    materialInteriorComoda
+);
+
+interiorComoda.position.set(0, 0, 0.25);
+grupoComoda.add(interiorComoda);
+
+// Dimensiones de los cajones
+const anchoCajon = 1.48;
+const altoCajon = 0.36;
+const profundidadCajon = 0.55;
+
+// Posiciones verticales de los tres cajones
+const posicionesCajones = [0.45, 0, -0.45];
+
+posicionesCajones.forEach((altura) => {
+
+    const grupoCajon = new THREE.Group();
+
+    // Frente del cajón
+    const frente = new THREE.Mesh(
+        new THREE.BoxGeometry(anchoCajon, altoCajon, 0.08),
+        materialComoda
+    );
+
+    frente.position.set(0, 0, -0.34);
+    grupoCajon.add(frente);
+
+    // Interior del cajón
+    const interior = new THREE.Mesh(
+        new THREE.BoxGeometry(
+            anchoCajon - 0.12,
+            altoCajon - 0.1,
+            profundidadCajon
+        ),
+        materialComoda
+    );
+
+    interior.position.set(0, 0, -0.04);
+    grupoCajon.add(interior);
+
+    // Pomo metálico
+    const geometriaPomoComoda = new THREE.SphereGeometry(0.055, 16, 16);
+    const pomoCajon = new THREE.Mesh(
+        geometriaPomoComoda,
+        materialPomosComoda
+    );
+
+    pomoCajon.position.set(0, 0, -0.41);
+    grupoCajon.add(pomoCajon);
+
+    // Posición del cajón dentro de la cómoda
+    grupoCajon.position.y = altura;
+
+    grupoComoda.add(grupoCajon);
+});
+
+// Colocamos la cómoda en la esquina izquierda
+// de la pared opuesta a la puerta
+grupoComoda.position.set(-3.5, -0.25, 4.5);
+
+escena.add(grupoComoda);
+
 
 // Comprueba si el jugador está apuntando a un objeto interactuable
 function comprobarInteraccion() {
@@ -416,6 +535,8 @@ function animar() {
         -limiteHabitacion,
         limiteHabitacion
     );
+
+    comprobarInteraccion();
 
     // Dibujamos la escena
     renderer.render(escena, camara);
