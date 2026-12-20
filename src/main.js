@@ -30,6 +30,12 @@ const camara = new THREE.PerspectiveCamera(
 
 camara.position.set(0, 0.8, 3);
 
+// Detector de objetos a los que apunta el jugador
+const raycaster = new THREE.Raycaster();
+
+// Objetos con los que el jugador puede interactuar
+const objetosInteractuables = [];
+
 // Creamos el suelo
 const geometriaSuelo = new THREE.PlaneGeometry(10, 10);
 
@@ -129,6 +135,31 @@ grupoPuerta.add(puerta);
 
 // Añadimos el grupo a la escena
 escena.add(grupoPuerta);
+objetosInteractuables.push(grupoPuerta);
+
+// Comprueba si el jugador está apuntando a un objeto interactuable
+function comprobarInteraccion() {
+
+    const centroPantalla = new THREE.Vector2(0, 0);
+
+    raycaster.setFromCamera(centroPantalla, camara);
+
+    const intersecciones = raycaster.intersectObjects(
+        objetosInteractuables,
+        true
+    );
+
+    const puntoMira = document.getElementById('punto-mira');
+    const cursorInteraccion = document.getElementById('cursor-interaccion');
+
+    if (intersecciones.length > 0) {
+        puntoMira.style.display = 'none';
+        cursorInteraccion.style.display = 'block';
+    } else {
+        puntoMira.style.display = 'block';
+        cursorInteraccion.style.display = 'none';
+    }
+}
 
 // Creamos el material del pomo de hierro negro envejecido
 const materialPomo = new THREE.MeshStandardMaterial({
@@ -262,9 +293,11 @@ escena.add(paredFrontal);
 escena.add(techo);
 escena.add(suelo);
 grupoPuerta.add(pomo);
+
 // Controlamos el estado de la puerta
 let puertaAbierta = false;
 let animandoPuerta = false;
+
 // Creamos el renderer
 const renderer = new THREE.WebGLRenderer();
 
