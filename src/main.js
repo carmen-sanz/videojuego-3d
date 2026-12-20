@@ -19,7 +19,7 @@ luzDireccional.position.set(3, 5, 5);
 escena.add(luzDireccional);
 
 // Añadimos luz azul
-const luzAzul = new THREE.PointLight(0x168cff, 150, 20);
+const luzAzul = new THREE.PointLight(0x168cff, 50, 20);
 luzAzul.position.set(0, 2, 0);
 escena.add(luzAzul);
 
@@ -37,7 +37,7 @@ camara.position.set(0, 0.8, 3);
 const geometriaSuelo = new THREE.PlaneGeometry(10, 10);
 
 const materialSuelo = new THREE.MeshStandardMaterial({
-    color: 0x808080,
+    color: 0x79502f,
     roughness: 0.8
 });
 
