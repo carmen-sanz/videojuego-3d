@@ -1,0 +1,21 @@
+/* Eliminamos los márgenes y espacios predeterminados */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Hacemos que la página ocupe toda la ventana */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* El lienzo de Three.js ocupa toda la pantalla */
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}

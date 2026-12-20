@@ -13,15 +13,12 @@ const escena = new THREE.Scene();
 const luzAmbiente = new THREE.AmbientLight(0xffffff, 1);
 escena.add(luzAmbiente);
 
-const luzDireccional = new THREE.DirectionalLight(0xffffff, 2);
+const luzDireccional = new THREE.DirectionalLight(0xffffff, 0);
 luzDireccional.castShadow = true;
 luzDireccional.position.set(3, 5, 5);
 escena.add(luzDireccional);
 
-// Añadimos luz azul
-const luzAzul = new THREE.PointLight(0x168cff, 50, 20);
-luzAzul.position.set(0, 2, 0);
-escena.add(luzAzul);
+
 
 // Creamos la cámara
 const camara = new THREE.PerspectiveCamera(
@@ -46,16 +43,76 @@ suelo.rotation.x = -Math.PI / 2;
 suelo.position.y = -1;
 suelo.receiveShadow = true;
 
-// Creamos la pared trasera
+// Creamos la geometría de las paredes frontal y trasera
 const geometriaPared = new THREE.BoxGeometry(10, 4, 0.2);
 
+// Creamos el material de las paredes
 const materialPared = new THREE.MeshStandardMaterial({
-    color: 0x303846,
+    color: 0xA4774E,
     roughness: 0.9
 });
 
-const pared = new THREE.Mesh(geometriaPared, materialPared);
-pared.position.set(0, 1, -4.9);
+// Creamos el lado izquierdo de la pared trasera
+const paredTraseraIzquierda = new THREE.Mesh(
+    new THREE.BoxGeometry(4.2, 4, 0.2),
+    materialPared
+);
+
+paredTraseraIzquierda.position.set(-2.9, 1, -4.9);
+
+// Creamos el lado derecho de la pared trasera
+const paredTraseraDerecha = new THREE.Mesh(
+    new THREE.BoxGeometry(4.2, 4, 0.2),
+    materialPared
+);
+
+paredTraseraDerecha.position.set(2.9, 1, -4.9);
+
+// Creamos la parte superior de la puerta
+const parteSuperiorPuerta = new THREE.Mesh(
+    new THREE.BoxGeometry(1.6, 1.6, 0.2),
+    materialPared
+);
+
+parteSuperiorPuerta.position.set(0, 2.2, -4.9);
+
+// Creamos un material de madera oscura para el marco
+const materialMarco = new THREE.MeshStandardMaterial({
+    color: 0x59351f,
+    roughness: 0.9
+});
+
+// Creamos el lateral izquierdo del marco
+const marcoIzquierdo = new THREE.Mesh(
+    new THREE.BoxGeometry(0.15, 2.4, 0.25),
+    materialMarco
+);
+
+marcoIzquierdo.position.set(-0.85, 0.2, -4.75);
+
+// Creamos el lateral derecho del marco
+const marcoDerecho = new THREE.Mesh(
+    new THREE.BoxGeometry(0.15, 2.4, 0.25),
+    materialMarco
+);
+
+marcoDerecho.position.set(0.85, 0.2, -4.75);
+
+// Creamos la parte superior del marco
+const marcoSuperior = new THREE.Mesh(
+    new THREE.BoxGeometry(1.85, 0.15, 0.25),
+    materialMarco
+);
+
+marcoSuperior.position.set(0, 1.4, -4.75);
+
+// Creamos la puerta
+const geometriaPuerta = new THREE.BoxGeometry(1.5, 2.4, 0.12);
+const puerta = new THREE.Mesh(
+    geometriaPuerta,
+    materialMarco
+);
+puerta.position.set(0, 0.2, -4.75);
 
 // Creamos la pared frontal
 const paredFrontal = new THREE.Mesh(geometriaPared, materialPared);
@@ -82,16 +139,73 @@ paredLateralIzquierda.position.set(-4.9, 1, 0);
 // Creamos el techo
 const geometriaTecho = new THREE.BoxGeometry(10, 0.2, 10);
 
-const techo = new THREE.Mesh(geometriaTecho, materialPared);
+// Creamos un material ligeramente más oscuro para el techo
+const materialTecho = new THREE.MeshStandardMaterial({
+    color: 0x8B6545,
+    roughness: 0.9
+});
+
+const techo = new THREE.Mesh(geometriaTecho, materialTecho);
 techo.position.set(0, 3.1, 0);
 
+// Creamos las bombillas del techo
+const geometriaBombilla = new THREE.SphereGeometry(0.12, 16, 16);
+
+const materialBombilla = new THREE.MeshStandardMaterial({
+    color: 0xffa64d,
+    emissive: 0xff8c32,
+    emissiveIntensity: 2
+});
+
+// Definimos las posiciones de las cuatro bombillas
+const posicionesBombillas = [
+    [-2.5, 2.85, -2.5],
+    [2.5, 2.85, -2.5],
+    [-2.5, 2.85, 2.5],
+    [2.5, 2.85, 2.5]
+];
+
+// Creamos las cuatro bombillas
+posicionesBombillas.forEach((posicion) => {
+    const bombilla = new THREE.Mesh(
+        geometriaBombilla,
+        materialBombilla
+    );
+
+    bombilla.position.set(
+        posicion[0],
+        posicion[1],
+        posicion[2]
+    );
+
+    escena.add(bombilla);
+    // Creamos la luz real de la bombilla
+    const luzBombilla = new THREE.PointLight(0xffa64d, 25, 10);
+
+    luzBombilla.position.set(
+        posicion[0],
+        posicion[1],
+        posicion[2]
+    );
+
+    escena.add(luzBombilla);
+});
+
+
 // Añadimos los elementos a la escena
-escena.add(pared);
+escena.add(paredTraseraIzquierda);
+escena.add(paredTraseraDerecha);
+escena.add(parteSuperiorPuerta);
+escena.add(marcoIzquierdo);
+escena.add(marcoDerecho);
+escena.add(marcoSuperior);
 escena.add(paredLateral);
 escena.add(paredLateralIzquierda);
 escena.add(paredFrontal);
 escena.add(techo);
 escena.add(suelo);
+escena.add(puerta);
+
 
 // Creamos el renderer
 const renderer = new THREE.WebGLRenderer();
@@ -100,6 +214,18 @@ renderer.shadowMap.enabled = true;
 renderer.setSize(window.innerWidth, window.innerHeight);
 
 document.body.appendChild(renderer.domElement);
+
+// Adaptamos el juego cuando cambia el tamaño de la ventana
+window.addEventListener('resize', () => {
+
+    // Actualizamos la proporción de la cámara
+    camara.aspect = window.innerWidth / window.innerHeight;
+    camara.updateProjectionMatrix();
+
+    // Actualizamos el tamaño del renderizador
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+});
 
 // Configuramos los controles en primera persona
 const controles = new PointerLockControls(camara, renderer.domElement);
