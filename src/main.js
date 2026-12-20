@@ -106,13 +106,70 @@ const marcoSuperior = new THREE.Mesh(
 
 marcoSuperior.position.set(0, 1.4, -4.75);
 
+// Creamos un grupo que funcionará como punto de giro de la puerta
+const grupoPuerta = new THREE.Group();
+
+// Colocamos el punto de giro en el lateral derecho
+grupoPuerta.position.set(0.75, 0, -4.75);
+
+// Creamos la geometría de la puerta
+const geometriaPuerta = new THREE.BoxGeometry(1.5, 2.4, 0.12);  
+
 // Creamos la puerta
-const geometriaPuerta = new THREE.BoxGeometry(1.5, 2.4, 0.12);
 const puerta = new THREE.Mesh(
     geometriaPuerta,
     materialMarco
 );
-puerta.position.set(0, 0.2, -4.75);
+
+// Colocamos la puerta respecto al punto de giro
+puerta.position.set(-0.75, 0.2, 0);
+
+// Añadimos la puerta al grupo
+grupoPuerta.add(puerta);
+
+// Añadimos el grupo a la escena
+escena.add(grupoPuerta);
+
+// Creamos el material del pomo de hierro negro envejecido
+const materialPomo = new THREE.MeshStandardMaterial({
+    color: 0x242424,
+    metalness: 0.7,
+    roughness: 0.85
+});
+
+// Creamos el material de las bisagras
+const materialBisagras = new THREE.MeshStandardMaterial({
+    color: 0x242424,
+    metalness: 0.7,
+    roughness: 0.85
+});
+
+// Creamos la geometría de las bisagras
+const geometriaBisagra = new THREE.BoxGeometry(0.12, 0.3, 0.08);
+
+// Definimos las alturas de las tres bisagras
+const alturasBisagras = [1.1, 0.2, -0.7];
+
+// Creamos las tres bisagras
+alturasBisagras.forEach((altura) => {
+    const bisagra = new THREE.Mesh(
+        geometriaBisagra,
+        materialBisagras
+    );
+
+    bisagra.position.set(0.75, altura, -4.60);
+
+    escena.add(bisagra);
+});
+
+// Creamos la geometría redonda del pomo
+const geometriaPomo = new THREE.SphereGeometry(0.09, 16, 16);
+
+// Creamos el pomo combinando geometría y material
+const pomo = new THREE.Mesh(geometriaPomo, materialPomo);
+
+// Colocamos el pomo en el lado izquierdo de la puerta
+pomo.position.set(-1.25, 0.2, 0.15);
 
 // Creamos la pared frontal
 const paredFrontal = new THREE.Mesh(geometriaPared, materialPared);
@@ -204,9 +261,10 @@ escena.add(paredLateralIzquierda);
 escena.add(paredFrontal);
 escena.add(techo);
 escena.add(suelo);
-escena.add(puerta);
-
-
+grupoPuerta.add(pomo);
+// Controlamos el estado de la puerta
+let puertaAbierta = false;
+let animandoPuerta = false;
 // Creamos el renderer
 const renderer = new THREE.WebGLRenderer();
 
